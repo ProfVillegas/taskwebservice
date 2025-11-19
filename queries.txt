@@ -1,0 +1,63 @@
+#--Crear la BD Tasks
+
+
+CREATE DATABASE IF NOT EXISTS Tasks
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+#--Usar la bd Tasks
+
+USE Tasks;
+
+#--Crear la tabla de Usuarios
+
+CREATE TABLE IF NOT EXISTS users(
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(250) UNIQUE NOT NULL,
+    password VARCHAR(250) NOT NULL,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    INDEX idx_username(username),
+    INDEX idx_first_name(first_name),
+    INDEX idx_email(email)
+) ENGINE=InnoDB DEFAULT 
+CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+#--Crear tabla Tasks
+CREATE TABLE task(
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(250) NOT NULL,
+    description TEXT,
+    status ENUM('pending', 'in-progress','completed') 
+    DEFAULT 'pending',
+    priority ENUM('low','medium','high'),
+    assigned_to INT,
+    created_by INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (assigned_to) REFERENCES users(id),
+    FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+#--Datos de ejemplo para users
+INSERT INTO users(username, email, password,first_name,
+last_name) VALUES ('romina','romina38@live.com',
+'12345678910','Romina','Perez'),
+('moise','mike@gmail.com','contraseña','Moises','May'),
+('william','willy@gmail.com',
+'pilonzillo','William','Quijano');
+
+
+#--Crear 2 tareas
+INSERT INTO task(name, description,status, 
+assigned_to, created_by) VALUES
+('Limpiar el patio','<p>Recuerda recoger la basura, 
+separar los residuos.</p>','pending',2,1),
+('Limpiar el auto','Recuerda sacar la ropa 
+del auto y poner la basura en su lugar','in-progress','3',1);
